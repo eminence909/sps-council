@@ -27,7 +27,7 @@ button{cursor:pointer}
 
 header{padding-top:24px}
 .brand{display:flex;align-items:center;gap:14px;padding-bottom:18px}
-.seal{width:44px;height:44px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 13px var(--latin)}
+.seal{width:44px;height:44px;flex:none;border-radius:50%;background:var(--navy);border:1.5px solid #c8a24b;color:#fff;display:grid;place-items:center;font:700 13px var(--latin)}
 h1{margin:0;font:700 26px/1.2 var(--latin);letter-spacing:-.02em;color:var(--navy)}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:20px}
@@ -45,6 +45,11 @@ input[type=text],input[type=date],input[type=password],select{display:block;widt
 input[type=date]{-webkit-appearance:none;appearance:none;line-height:26px}
 input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:26px}
 .datebox{display:block;position:relative;min-width:0}
+.datebox::before{content:"";position:absolute;right:13px;bottom:14px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2'/%3E%3Cpath d='M16 2.5v4M8 2.5v4M3 10h18'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;z-index:1}
+.datebox input[type=date]{padding-right:40px;position:relative}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:6px;top:0;bottom:0;width:32px;height:auto;margin:0;padding:0;cursor:pointer}
+/* Firefox มีไอคอนของตัวเองอยู่แล้ว */
+@supports (-moz-appearance:none){.datebox::before{display:none}.datebox input[type=date]{padding-right:12px}}
 @supports (-webkit-touch-callout:none){
   .datebox.blank::after{content:"เลือกวันที่";position:absolute;left:13px;bottom:10px;color:var(--muted);font-weight:400;font-size:16px;pointer-events:none}
 }
@@ -58,9 +63,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:26px}
 .sec h2{margin:0;font:600 16px/1.5 var(--head);display:flex;gap:10px}
 .sec h2::before{content:"";flex:none;width:6px;height:6px;margin-top:9px;border-radius:50%;background:var(--c)}
 .sec p{margin:2px 0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.5}
-.items{list-style:none;margin:0;padding:0;counter-reset:n}
+.items{list-style:none;margin:-10px 0 0;padding:0;counter-reset:n}
 .items li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr) 36px;align-items:start;border-bottom:1px solid var(--line)}
-.items li:focus-within{border-bottom-color:var(--navy)}
+.items li:focus-within{border-bottom-color:var(--navy);box-shadow:0 1px 0 var(--navy)}
+.items textarea::placeholder{color:#94a3b8;opacity:1}
 .items li::before{content:counter(n) ".";padding-top:9px;color:var(--muted);font-variant-numeric:tabular-nums}
 .items textarea{border:0;background:transparent;resize:none;overflow:hidden;width:100%;padding:9px 4px;line-height:1.65;font-size:16px}
 .items textarea:focus{outline:0}
@@ -74,16 +80,23 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:26px}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
 #status{font-size:13.5px;color:var(--muted);line-height:1.5;display:flex;flex-wrap:wrap;column-gap:16px}
 #status.err{color:var(--bad);font-weight:600}
+.draft{display:flex;align-items:center;gap:6px}
+.draft::before{content:"";width:6px;height:6px;border-radius:50%;background:#cbd5e1}
+.draft.ok::before{background:var(--win)}
+.draft.fail{color:var(--bad)}
+.draft.fail::before{background:var(--bad)}
 kbd{font:500 12px var(--latin);background:#f1f5f9;border:1px solid var(--field);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink)}
 .primary{flex:none;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:11px 26px;font:600 16px var(--head)}
 .primary:hover{background:#1d3166}
 .primary:disabled{opacity:.6;cursor:wait}
 .quiet{border:1px solid var(--field);border-radius:8px;background:#fff;padding:9px 16px;font-weight:500}
 
-.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,210px);gap:12px 16px;padding:22px 24px;border-bottom:1px solid var(--line)}
-.quick{grid-column:1/-1;display:flex;gap:8px}
-.quick button{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);padding:6px 18px;font-weight:500;font-size:14px}
-.quick button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:end;padding:22px 24px;border-bottom:1px solid var(--line)}
+.daterow{display:flex;gap:8px;align-items:flex-end}
+.daterow .datebox{width:180px}
+.quick{display:flex;margin-top:6px;height:46px;padding:3px;gap:2px;border:1px solid var(--field);border-radius:8px;background:#fff}
+.quick button{border:0;border-radius:6px;background:none;color:var(--muted);padding:0 14px;font-weight:500;font-size:14px;white-space:nowrap}
+.quick button[aria-pressed=true]{background:var(--navy);color:#fff}
 .count{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 24px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted);min-height:54px}
 .stack{display:flex;padding-left:8px}
 .stack span{width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid #fff;background:#e2e8f5;color:var(--navy);display:grid;place-items:center;font:600 13px var(--head)}
@@ -117,14 +130,19 @@ kbd{font:500 12px var(--latin);background:#f1f5f9;border:1px solid var(--field);
 .gate .msg{margin:10px 0 0;color:var(--bad);font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10;background:var(--navy);color:#fff;border-radius:10px;padding:12px 22px;font-weight:500;white-space:nowrap}
 
+@media (max-width:640px){.hint{display:none}}
 @media (max-width:680px){
   .wrap{padding:0 12px}
   header{padding-top:16px}
   .who{grid-template-columns:minmax(0,1fr);padding:18px 16px}
   .filters{grid-template-columns:minmax(0,1fr);padding:18px 16px}
-  .quick button{flex:1;padding:8px 4px}
+  .daterow{flex-direction:column;align-items:stretch}
+  .daterow .datebox{width:auto}
+  .quick{margin-top:0}
+  .quick button{flex:1;padding:0 4px}
   .slip{margin:16px 16px 4px}
   .sec{grid-template-columns:minmax(0,1fr);gap:6px;padding:20px 16px}
+  .items{margin-top:0}
   .body{grid-template-columns:minmax(0,1fr);padding:4px 16px 20px}
   .rec summary,.count{padding-left:16px;padding-right:16px}
   .rec summary .chev{margin-left:auto}
@@ -160,7 +178,7 @@ kbd{font:500 12px var(--latin);background:#f1f5f9;border:1px solid var(--field);
         <input type="text" id="name" list="names" maxlength="60" autocomplete="off" placeholder="พิมพ์ชื่อ หรือเลือกชื่อเดิม">
       </label>
       <label class="f">วันที่
-        <input type="date" id="date">
+        <span class="datebox"><input type="date" id="date"></span>
       </label>
       <datalist id="names"></datalist>
     </div>
@@ -176,13 +194,16 @@ kbd{font:500 12px var(--latin);background:#f1f5f9;border:1px solid var(--field);
       <label class="f">ชื่อ
         <select id="fName"><option value="">ทุกคน</option></select>
       </label>
-      <label class="f">วันที่
-        <span class="datebox blank" id="fDateBox"><input type="date" id="fDate"></span>
-      </label>
-      <div class="quick">
-        <button type="button" id="qToday">วันนี้</button>
-        <button type="button" id="qYesterday">เมื่อวาน</button>
-        <button type="button" id="clear">ทั้งหมด</button>
+      <div class="dategroup" role="group" aria-label="กรองตามวันที่">
+        <label class="f" for="fDate">วันที่</label>
+        <div class="daterow">
+          <span class="datebox blank" id="fDateBox"><input type="date" id="fDate"></span>
+          <div class="quick">
+            <button type="button" id="qToday">วันนี้</button>
+            <button type="button" id="qYesterday">เมื่อวาน</button>
+            <button type="button" id="clear">ทั้งหมด</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="count"><span id="count"></span><span class="stack" id="stack"></span></div>
@@ -216,18 +237,18 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx_rmx0X2h_khH43crHajer
 // ================================================================
 
 const SECTIONS = [
-  {key:"did", short:"ทำ",  title:"วันนี้ทำอะไรไปบ้าง",       hint:"งานที่ลงมือทำวันนี้",        color:"--did"},
-  {key:"win", short:"สำเร็จ",  title:"สิ่งที่สำเร็จเรียบร้อยดี",   hint:"อะไรที่ออกมาดี",            color:"--win"},
-  {key:"bad", short:"ปัญหา",  title:"สิ่งที่ผิดพลาด / ปัญหา",    hint:"ถ้าไม่มี เว้นว่างได้",        color:"--bad"},
-  {key:"why", short:"สาเหตุ",  title:"สิ่งที่ทำให้เกิดปัญหา",     hint:"สาเหตุที่คิดว่าใช่",          color:"--why"},
-  {key:"fix", short:"แก้ไข",  title:"แนวทางแก้ไขครั้งต่อไป",    hint:"ครั้งหน้าจะทำต่างออกไปยังไง", color:"--fix"}
+  {key:"did", example:"เช่น ประชุมเตรียมงาน", short:"ทำ",  title:"วันนี้ทำอะไรไปบ้าง",       hint:"งานที่ลงมือทำวันนี้",        color:"--did"},
+  {key:"win", example:"เช่น งานเสร็จทันเวลา", short:"สำเร็จ",  title:"สิ่งที่สำเร็จเรียบร้อยดี",   hint:"อะไรที่ออกมาดี",            color:"--win"},
+  {key:"bad", example:"เช่น เริ่มประชุมช้า", short:"ปัญหา",  title:"สิ่งที่ผิดพลาด / ปัญหา",    hint:"ถ้าไม่มี เว้นว่างได้",        color:"--bad"},
+  {key:"why", example:"เช่น ไม่ได้นัดเวลาให้ชัด", short:"สาเหตุ",  title:"สิ่งที่ทำให้เกิดปัญหา",     hint:"สาเหตุที่คิดว่าใช่",          color:"--why"},
+  {key:"fix", example:"เช่น แจ้งเวลานัดล่วงหน้า 1 วัน", short:"แก้ไข",  title:"แนวทางแก้ไขครั้งต่อไป",    hint:"ครั้งหน้าจะทำต่างออกไปยังไง", color:"--fix"}
 ];
 const $ = id => document.getElementById(id);
 const el = (tag, props={}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const memory = {};
 const store = {
   get(k){ try{ const v = localStorage.getItem("sps_"+k); return v===null ? memory[k] : JSON.parse(v); }catch(e){ return memory[k]; } },
-  set(k,v){ memory[k]=v; try{ localStorage.setItem("sps_"+k, JSON.stringify(v)); }catch(e){} }
+  set(k,v){ memory[k]=v; try{ localStorage.setItem("sps_"+k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 const today = (back=0) => { const d = new Date(); d.setDate(d.getDate()-back); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n=>String(n).padStart(2,"0")).join("-"); };
 const thaiDate = s => { const d = new Date(s+"T00:00:00"); return isNaN(d) ? s : d.toLocaleDateString("th-TH",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
@@ -237,6 +258,7 @@ const newId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8
 let code = store.get("code") || "";
 let entryId = newId();
 let limit = 50;
+let draftSaved = true;
 
 /* ---------- ข้อมูล ---------- */
 async function api(action, data={}){
@@ -269,7 +291,7 @@ function demoApi(action, data){
 /* ---------- ฟอร์ม ---------- */
 function addItem(list, text="", focus=false){
   if(list.children.length>=20) return;
-  const box = el("textarea",{rows:1, maxLength:300, value:text, placeholder:" "});
+  const box = el("textarea",{rows:1, maxLength:300, value:text, placeholder:list.children.length ? " " : list.dataset.example});
   box.setAttribute("aria-label", list.dataset.title);
   const del = el("button",{type:"button", className:"del", textContent:"×"});
   del.setAttribute("aria-label","ลบข้อนี้");
@@ -293,7 +315,7 @@ const values = key => [...$("list-"+key).querySelectorAll("textarea")].map(t=>t.
 function buildForm(draft){
   $("sections").replaceChildren(...SECTIONS.map(s=>{
     const list = el("ol",{className:"items", id:"list-"+s.key});
-    list.dataset.title = s.title;
+    list.dataset.title = s.title; list.dataset.example = s.example;
     const add = el("button",{type:"button", className:"add", textContent:"+ เพิ่มข้อ"});
     add.addEventListener("click", ()=>addItem(list,"",true));
     const sec = el("section",{className:"sec"},
@@ -309,14 +331,15 @@ function updateStatus(message, isError){
   const n = SECTIONS.reduce((sum,s)=>sum+values(s.key).length,0);
   $("status").className = isError ? "err" : "";
   if(message){ $("status").textContent = message; return; }
+  const state = !n ? ["idle","บันทึกร่างอัตโนมัติ"] : draftSaved ? ["ok","บันทึกร่างแล้ว"] : ["fail","เครื่องนี้บันทึกร่างไม่ได้"];
   $("status").replaceChildren(
-    n ? el("span",{textContent:`กรอกแล้ว ${n} ข้อ`}) : el("span",{}, "กด ", el("kbd",{textContent:"Enter"}), " ขึ้นข้อใหม่"),
-    el("span",{textContent:"บันทึกร่างอัตโนมัติ"}));
+    n ? el("span",{textContent:`กรอกแล้ว ${n} ข้อ`}) : el("span",{className:"hint"}, "กด ", el("kbd",{textContent:"Enter"}), " ขึ้นข้อใหม่"),
+    el("span",{className:"draft "+state[0], textContent:state[1]}));
 }
 function saveDraft(){
   const d = {name:$("name").value, date:$("date").value, id:entryId};
   SECTIONS.forEach(s=>d[s.key]=values(s.key));
-  store.set("draft", d);
+  draftSaved = store.set("draft", d);
 }
 function changed(){ entryId = newId(); saveDraft(); updateStatus(); }
 
@@ -390,7 +413,7 @@ function syncFilters(){
   $("fDateBox").classList.toggle("blank", !d);
   $("qToday").setAttribute("aria-pressed", d===today());
   $("qYesterday").setAttribute("aria-pressed", d===today(1));
-  $("clear").setAttribute("aria-pressed", !d && !$("fName").value);
+  $("clear").setAttribute("aria-pressed", !d);
 }
 async function showAvatars(mine){
   try{
@@ -440,7 +463,7 @@ $("fName").addEventListener("change", refilter);
 $("fDate").addEventListener("change", refilter);
 $("qToday").addEventListener("click", ()=>{ $("fDate").value=today(); refilter(); });
 $("qYesterday").addEventListener("click", ()=>{ $("fDate").value=today(1); refilter(); });
-$("clear").addEventListener("click", ()=>{ $("fName").value=""; $("fDate").value=""; refilter(); });
+$("clear").addEventListener("click", ()=>{ $("fDate").value=""; refilter(); });
 
 /* ---------- หน้า รหัสกลุ่ม แจ้งเตือน ---------- */
 function showTab(which){
