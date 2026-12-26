@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16245c">
+<title>SPS Council</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#16245c; --navy-2:#2a3a78; --ground:#e6e9f2; --sheet:#fff;
+  --ink:#1a1f33; --muted:#5a6078; --line:#d5d9e6; --gold:#f2b705; --gold-soft:#fff3c9;
+  --did:#2a3a78; --win:#17714a; --bad:#b3362b; --why:#8a5a00; --fix:#1761b0;
+  --head:'Anuphan','IBM Plex Sans Thai Looped',Loma,system-ui,sans-serif;
+  --body:'IBM Plex Sans Thai Looped',Loma,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.65 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+
+header{background:var(--navy);color:#fff;padding-top:22px}
+.brand{display:flex;align-items:center;gap:14px;padding-bottom:20px}
+.seal{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid var(--gold);box-shadow:inset 0 0 0 3px var(--navy),inset 0 0 0 4px var(--gold);display:grid;place-items:center;font:700 13px var(--head);color:var(--gold)}
+h1{margin:0;font:700 28px/1.2 var(--head)}
+.brand p{margin:2px 0 0;color:#c5ccea;font-size:14px}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;border-radius:10px 10px 0 0;background:var(--navy-2);color:#dde2f7;padding:11px 20px;font:600 16px var(--head)}
+.tabs button[aria-selected=true]{background:var(--sheet);color:var(--navy)}
+.tabs button[aria-selected=true]:focus-visible{outline-offset:-5px}
+
+.demo{margin:0;background:var(--gold-soft);border-bottom:1px solid #e8cf73;padding:8px 16px;font-size:14px;text-align:center}
+main{padding-bottom:110px}
+.sheet{background:var(--sheet);border-radius:0 0 14px 14px;box-shadow:0 14px 34px -18px rgba(22,36,92,.45);overflow:hidden}
+
+.who{display:grid;grid-template-columns:1fr 210px;gap:16px;padding:22px 24px;border-bottom:2px solid var(--navy)}
+label.f{display:block;font-weight:600;font-size:14px}
+input[type=text],input[type=date],input[type=password],select{display:block;width:100%;margin-top:6px;border:1px solid #b9bfd3;border-radius:8px;background:#fff;padding:10px 12px;min-height:46px;font-weight:400;font-size:16px}
+
+.slip{margin:20px 24px 4px;background:var(--gold-soft);border-left:6px solid var(--gold);border-radius:4px;padding:14px 18px;box-shadow:0 8px 16px -12px rgba(90,60,0,.55)}
+.slip h2{margin:0;font:600 17px var(--head)}
+.slip ol{margin:6px 0 0;padding-left:22px}
+
+.sec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;padding:22px 24px;border-top:1px solid var(--line)}
+.slip[hidden] + #sections .sec:first-child{border-top:0}
+.sec h2{margin:0;font:700 17px/1.4 var(--head);color:var(--c);display:flex;gap:10px;align-items:baseline}
+.sec h2::before{content:"";flex:none;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.sec p{margin:4px 0 0 22px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.items{list-style:none;margin:0;padding:0;counter-reset:n}
+.items li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr) 36px;align-items:start;border-bottom:1px solid var(--line)}
+.items li:focus-within{border-bottom-color:var(--c);box-shadow:0 1px 0 var(--c)}
+.items li::before{content:counter(n) ".";padding-top:9px;font-weight:600;color:var(--c)}
+.items textarea{border:0;background:transparent;resize:none;overflow:hidden;width:100%;padding:9px 4px;line-height:1.65;font-size:16px}
+.items textarea:focus{outline:0}
+.del{border:0;background:none;color:var(--muted);height:44px;font-size:22px;line-height:1;border-radius:6px}
+.del:hover{color:var(--bad);background:#f8ecea}
+.add{margin-top:8px;border:0;background:none;color:var(--c);font-weight:600;padding:8px 2px}
+.add:hover{text-decoration:underline}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 24px -18px rgba(22,36,92,.6);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#status{font-size:14px;color:var(--muted);line-height:1.4}
+#status.err{color:var(--bad);font-weight:600}
+.primary{flex:none;border:0;border-radius:10px;background:var(--gold);color:#201700;padding:12px 28px;font:700 17px var(--head)}
+.primary:hover{background:#ffc814}
+.primary:disabled{opacity:.6;cursor:wait}
+.quiet{border:1px solid #b9bfd3;border-radius:8px;background:#fff;padding:10px 16px;font-weight:600}
+
+.filters{display:grid;grid-template-columns:1fr 210px auto;gap:14px;align-items:end;padding:22px 24px;border-bottom:2px solid var(--navy)}
+.count{padding:12px 24px;margin:0;background:#f4f5fa;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.rec{border-bottom:1px solid var(--line)}
+.rec summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:16px 24px;cursor:pointer}
+.rec summary::-webkit-details-marker{display:none}
+.rec summary:hover{background:#f7f8fc}
+.rec summary strong{font:700 17px var(--head)}
+.rec summary time{color:var(--muted);font-size:14px}
+.tally{display:flex;gap:6px;margin-left:auto;align-items:center}
+.tally span{min-width:26px;text-align:center;border-radius:5px;background:var(--c);color:#fff;font-size:13px;font-weight:600;line-height:22px}
+.chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-left:4px}
+.rec[open] .chev{transform:rotate(225deg)}
+.body{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;padding:4px 24px 22px}
+.body section{border-top:3px solid var(--c);padding-top:8px}
+.body h3{margin:0;font:700 15px var(--head);color:var(--c)}
+.body ol{margin:6px 0 0;padding-left:22px;overflow-wrap:anywhere}
+.empty{padding:44px 24px;text-align:center;color:var(--muted)}
+.more{display:block;margin:18px auto}
+
+.gate{position:fixed;inset:0;z-index:20;background:var(--navy);display:grid;place-items:center;padding:16px}
+.gate form{width:min(380px,100%);background:#fff;border-radius:14px;padding:28px;border-top:8px solid var(--gold)}
+.gate h2{margin:0 0 4px;font:700 24px var(--head)}
+.gate p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.gate .primary{width:100%;margin-top:16px}
+.gate .msg{margin:10px 0 0;color:var(--bad);font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10;background:var(--win);color:#fff;border-radius:10px;padding:12px 22px;font-weight:600;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);white-space:nowrap}
+
+@media (max-width:680px){
+  .wrap{padding:0 10px}
+  header{padding-top:16px}
+  .tabs button{flex:1;padding:11px 6px}
+  .who,.filters{grid-template-columns:1fr;padding:18px 16px}
+  .slip{margin:16px 16px 4px}
+  .sec{grid-template-columns:1fr;gap:6px;padding:20px 16px}
+  .sec p{margin-bottom:0}
+  .body{grid-template-columns:1fr;padding:4px 16px 20px}
+  .rec summary,.count{padding-left:16px;padding-right:16px}
+  .tally{margin-left:0;width:100%}
+  .primary{padding:12px 20px}
+}
+</style>
+</head>
+<body>
+
+<p class="demo" id="demo" hidden>โหมดตัวอย่าง: ข้อมูลอยู่ในเครื่องนี้เท่านั้น เพื่อนยังไม่เห็น</p>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">SPS</div>
+      <div>
+        <h1>SPS Council</h1>
+        <p>บันทึกสะท้อนการทำงานประจำวัน</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabWrite" aria-selected="true">เขียนบันทึก</button>
+      <button type="button" role="tab" id="tabFeed" aria-selected="false">บันทึกของเพื่อน</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="sheet" id="write" novalidate>
+    <div class="who">
+      <label class="f">ชื่อของคุณ
+        <input type="text" id="name" list="names" maxlength="60" autocomplete="off" placeholder="พิมพ์ชื่อ หรือเลือกชื่อเดิม">
+      </label>
+      <label class="f">วันที่
+        <input type="date" id="date">
+      </label>
+      <datalist id="names"></datalist>
+    </div>
+    <aside class="slip" id="slip" hidden>
+      <h2 id="slipTitle"></h2>
+      <ol id="slipList"></ol>
+    </aside>
+    <div id="sections"></div>
+  </form>
+
+  <div class="sheet" id="feed" hidden>
+    <div class="filters">
+      <label class="f">ชื่อ
+        <select id="fName"><option value="">ทุกคน</option></select>
+      </label>
+      <label class="f">วันที่
+        <input type="date" id="fDate">
+      </label>
+      <button type="button" class="quiet" id="clear">ดูทั้งหมด</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="list"></div>
+  </div>
+</main>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div id="status" role="status"></div>
+    <button type="submit" form="write" class="primary" id="send">ส่งบันทึก</button>
+  </div>
+</div>
+
+<div class="gate" id="gate" hidden>
+  <form id="gateForm">
+    <h2>SPS Council</h2>
+    <p>ใส่รหัสกลุ่มเพื่อเข้าใช้งาน</p>
+    <label class="f">รหัสกลุ่ม
+      <input type="password" id="code" autocomplete="current-password" required>
+    </label>
+    <p class="msg" id="gateMsg" role="alert"></p>
+    <button class="primary" type="submit">เข้าใช้งาน</button>
+  </form>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+// ===== ตั้งค่า: วาง URL ของ Apps Script (ลงท้าย /exec) ระหว่างเครื่องหมายคำพูด =====
+const API_URL = "https://script.google.com/macros/s/AKfycbx_rmx0X2h_khH43crHajervyJIFuhtm_e965OAKEmRouZt_zQVgj5cAIl9AqkJTAhQmA/exec";
+// ================================================================
+
+const SECTIONS = [
+  {key:"did",  title:"วันนี้ทำอะไรไปบ้าง",       hint:"งานที่ลงมือทำวันนี้",        color:"--did"},
+  {key:"win",  title:"สิ่งที่สำเร็จเรียบร้อยดี",   hint:"อะไรที่ออกมาดี",            color:"--win"},
+  {key:"bad",  title:"สิ่งที่ผิดพลาด / ปัญหา",    hint:"ถ้าไม่มี เว้นว่างได้",        color:"--bad"},
+  {key:"why",  title:"สิ่งที่ทำให้เกิดปัญหา",     hint:"สาเหตุที่คิดว่าใช่",          color:"--why"},
+  {key:"fix",  title:"แนวทางแก้ไขครั้งต่อไป",    hint:"ครั้งหน้าจะทำต่างออกไปยังไง", color:"--fix"}
+];
+const $ = id => document.getElementById(id);
+const el = (tag, props={}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const memory = {};
+const store = {
+  get(k){ try{ const v = localStorage.getItem("sps_"+k); return v===null ? memory[k] : JSON.parse(v); }catch(e){ return memory[k]; } },
+  set(k,v){ memory[k]=v; try{ localStorage.setItem("sps_"+k, JSON.stringify(v)); }catch(e){} }
+};
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n=>String(n).padStart(2,"0")).join("-"); };
+const thaiDate = s => { const d = new Date(s+"T00:00:00"); return isNaN(d) ? s : d.toLocaleDateString("th-TH",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
+const cleanName = s => s.trim().replace(/\s+/g," ");
+const newId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+let code = store.get("code") || "";
+let entryId = newId();
+let limit = 50;
+
+/* ---------- ข้อมูล ---------- */
+async function api(action, data={}){
+  if(!API_URL) return demoApi(action, data);
+  let res, out;
+  try{
+    res = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action, code, ...data})});
+    out = await res.json();
+  }catch(e){ throw new Error("เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง"); }
+  if(!out.ok){
+    if(out.error==="code"){ showGate("รหัสกลุ่มไม่ถูกต้อง"); throw new Error("รหัสกลุ่มไม่ถูกต้อง"); }
+    throw new Error(out.error || "ระบบขัดข้อง ลองอีกครั้ง");
+  }
+  return out;
+}
+function demoApi(action, data){
+  const all = store.get("demo") || [
+    {id:"s1",date:today(),name:"ตัวอย่าง มิ้นท์",did:["ประชุมเตรียมงานกิจกรรม","ทำป้ายประชาสัมพันธ์"],win:["ป้ายเสร็จทันเวลา"],bad:["อุปกรณ์ไม่พอ"],why:["ไม่ได้นับของก่อนเริ่ม"],fix:["ทำรายการอุปกรณ์ล่วงหน้า 1 วัน"]},
+    {id:"s2",date:today(),name:"ตัวอย่าง ต้น",did:["จัดสถานที่หอประชุม"],win:["จัดเก้าอี้ครบ"],bad:[],why:[],fix:[]}
+  ];
+  if(action==="add"){ if(!all.some(e=>e.id===data.entry.id)) all.push(data.entry); store.set("demo",all); return {ok:true}; }
+  let rows = all.slice().reverse().sort((a,b)=>b.date.localeCompare(a.date));
+  if(data.name) rows = rows.filter(e=>e.name===data.name);
+  if(data.date) rows = rows.filter(e=>e.date===data.date);
+  return {ok:true, entries:rows.slice(0,data.limit||50), total:rows.length,
+    names:[...new Set(all.map(e=>e.name))].sort((a,b)=>a.localeCompare(b,"th")),
+    todayCount:new Set(all.filter(e=>e.date===data.today).map(e=>e.name)).size};
+}
+
+/* ---------- ฟอร์ม ---------- */
+function addItem(list, text="", focus=false){
+  if(list.children.length>=20) return;
+  const box = el("textarea",{rows:1, maxLength:300, value:text});
+  box.setAttribute("aria-label", list.dataset.title);
+  const del = el("button",{type:"button", className:"del", textContent:"×"});
+  del.setAttribute("aria-label","ลบข้อนี้");
+  const li = el("li",{}, box, del);
+  list.append(li);
+  box.addEventListener("input", ()=>{ grow(box); changed(); });
+  box.addEventListener("keydown", e=>{
+    if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); if(box.value.trim()) addItem(list,"",true); }
+  });
+  del.addEventListener("click", ()=>{
+    li.remove();
+    if(!list.children.length) addItem(list);
+    changed();
+  });
+  grow(box);
+  if(focus) box.focus();
+}
+function grow(box){ box.style.height="auto"; if(box.scrollHeight) box.style.height=box.scrollHeight+"px"; }
+const values = key => [...$("list-"+key).querySelectorAll("textarea")].map(t=>t.value.replace(/\s+/g," ").trim()).filter(Boolean);
+
+function buildForm(draft){
+  $("sections").replaceChildren(...SECTIONS.map(s=>{
+    const list = el("ol",{className:"items", id:"list-"+s.key});
+    list.dataset.title = s.title;
+    const add = el("button",{type:"button", className:"add", textContent:"+ เพิ่มข้อ"});
+    add.addEventListener("click", ()=>addItem(list,"",true));
+    const sec = el("section",{className:"sec"},
+      el("div",{}, el("h2",{textContent:s.title}), el("p",{textContent:s.hint})),
+      el("div",{}, list, add));
+    sec.style.setProperty("--c",`var(${s.color})`);
+    return sec;
+  }));
+  SECTIONS.forEach(s=>{ const items = draft?.[s.key]?.length ? draft[s.key] : [""]; items.forEach(t=>addItem($("list-"+s.key), t)); });
+  updateStatus();
+}
+function updateStatus(message, isError){
+  const n = SECTIONS.reduce((sum,s)=>sum+values(s.key).length,0);
+  $("status").textContent = message || (n ? `กรอกแล้ว ${n} ข้อ` : "กด Enter เพื่อขึ้นข้อใหม่");
+  $("status").className = isError ? "err" : "";
+}
+function saveDraft(){
+  const d = {name:$("name").value, date:$("date").value, id:entryId};
+  SECTIONS.forEach(s=>d[s.key]=values(s.key));
+  store.set("draft", d);
+}
+function changed(){ entryId = newId(); saveDraft(); updateStatus(); }
+
+let slipRequest = 0;
+async function showLastPlan(){
+  const name = cleanName($("name").value), mine = ++slipRequest;
+  $("slip").hidden = true;
+  if(!name) return;
+  try{
+    const out = await api("list",{name, limit:30, today:today()});
+    if(mine!==slipRequest) return;
+    const last = out.entries.find(e=>e.date<$("date").value && e.fix.length);
+    if(!last) return;
+    $("slipTitle").textContent = `ครั้งก่อน (${thaiDate(last.date)}) ตั้งใจจะแก้ไว้ว่า`;
+    $("slipList").replaceChildren(...last.fix.map(t=>el("li",{textContent:t})));
+    $("slip").hidden = false;
+  }catch(e){ /* ใบเตือนไม่ใช่ส่วนจำเป็น ยังเขียนบันทึกต่อได้ */ }
+}
+
+$("write").addEventListener("submit", async e=>{
+  e.preventDefault();
+  if($("send").disabled) return;
+  const entry = {id:entryId, name:cleanName($("name").value), date:$("date").value};
+  SECTIONS.forEach(s=>entry[s.key]=values(s.key));
+  if(!entry.name){ updateStatus("ใส่ชื่อของคุณก่อนส่ง",true); $("name").focus(); return; }
+  if(!entry.date){ updateStatus("เลือกวันที่ก่อนส่ง",true); $("date").focus(); return; }
+  if(!entry.did.length){ updateStatus("เขียน “วันนี้ทำอะไรไปบ้าง” อย่างน้อย 1 ข้อ",true); $("list-did").querySelector("textarea").focus(); return; }
+  $("send").disabled = true; $("send").textContent = "กำลังส่ง…";
+  try{
+    await api("add",{entry});
+    store.set("name", entry.name);
+    entryId = newId();
+    buildForm(); saveDraft();
+    $("fName").value = ""; $("fDate").value = "";
+    showTab("feed");
+    toast("ส่งบันทึกแล้ว");
+  }catch(err){ updateStatus(err.message,true); }
+  finally{ $("send").disabled = false; $("send").textContent = "ส่งบันทึก"; }
+});
+$("write").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.tagName==="INPUT") e.preventDefault(); }); // กันกด Enter แล้วส่งโดยไม่ตั้งใจ
+$("name").addEventListener("input", changed);
+$("name").addEventListener("change", showLastPlan);
+$("date").addEventListener("change", ()=>{ changed(); showLastPlan(); });
+
+/* ---------- บันทึกของเพื่อน ---------- */
+function setNames(names){
+  $("names").replaceChildren(...names.map(n=>el("option",{value:n})));
+  const chosen = $("fName").value;
+  $("fName").replaceChildren(el("option",{value:"",textContent:"ทุกคน"}), ...names.map(n=>el("option",{value:n,textContent:n})));
+  $("fName").value = chosen;
+}
+function record(e){
+  const tally = el("span",{className:"tally"});
+  const body = el("div",{className:"body"});
+  SECTIONS.forEach(s=>{
+    if(!e[s.key].length) return;
+    const chip = el("span",{textContent:e[s.key].length, title:`${s.title} ${e[s.key].length} ข้อ`});
+    chip.style.setProperty("--c",`var(${s.color})`);
+    tally.append(chip);
+    const sec = el("section",{}, el("h3",{textContent:s.title}), el("ol",{}, ...e[s.key].map(t=>el("li",{textContent:t}))));
+    sec.style.setProperty("--c",`var(${s.color})`);
+    body.append(sec);
+  });
+  tally.append(el("i",{className:"chev"}));
+  return el("details",{className:"rec"}, el("summary",{}, el("strong",{textContent:e.name}), el("time",{textContent:thaiDate(e.date)}), tally), body);
+}
+let feedRequest = 0;
+async function loadFeed(){
+  const mine = ++feedRequest;
+  $("count").textContent = "กำลังโหลด…";
+  $("list").replaceChildren();
+  try{
+    const out = await api("list",{name:$("fName").value, date:$("fDate").value, limit, today:today()});
+    if(mine!==feedRequest) return;
+    setNames(out.names);
+    $("count").textContent = `วันนี้ส่งแล้ว ${out.todayCount} คน แสดง ${out.entries.length} จาก ${out.total} บันทึก`;
+    if(!out.entries.length){ $("list").append(el("div",{className:"empty",textContent:"ยังไม่มีบันทึกตามที่เลือก ลองกด “ดูทั้งหมด” หรือเขียนบันทึกแรก"})); return; }
+    $("list").append(...out.entries.map(record));
+    $("list").querySelector("details").open = true;
+    if(out.total>out.entries.length && limit<500){
+      const more = el("button",{type:"button",className:"quiet more",textContent:"ดูเพิ่ม"});
+      more.addEventListener("click", ()=>{ limit+=50; loadFeed(); });
+      $("list").append(more);
+    }
+  }catch(err){ if(mine===feedRequest) $("count").textContent = err.message; }
+}
+const refilter = () => { limit = 50; loadFeed(); };
+$("fName").addEventListener("change", refilter);
+$("fDate").addEventListener("change", refilter);
+$("clear").addEventListener("click", ()=>{ $("fName").value=""; $("fDate").value=""; refilter(); });
+
+/* ---------- หน้า รหัสกลุ่ม แจ้งเตือน ---------- */
+function showTab(which){
+  const write = which==="write";
+  $("write").hidden = !write; $("bar").hidden = !write; $("feed").hidden = write;
+  $("tabWrite").setAttribute("aria-selected", write);
+  $("tabFeed").setAttribute("aria-selected", !write);
+  if(write){ document.querySelectorAll(".items textarea").forEach(grow); showLastPlan(); }
+  else refilter();
+  window.scrollTo(0,0);
+}
+$("tabWrite").addEventListener("click", ()=>showTab("write"));
+$("tabFeed").addEventListener("click", ()=>showTab("feed"));
+let toastTimer;
+function toast(text){ $("toast").textContent=text; $("toast").hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$("toast").hidden=true, 2600); }
+function showGate(msg=""){ $("gate").hidden=false; $("gateMsg").textContent=msg; $("code").focus(); }
+$("gateForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  code = $("code").value.trim();
+  $("gateMsg").textContent = "กำลังตรวจรหัส…";
+  try{
+    const out = await api("list",{limit:1, today:today()});
+    store.set("code", code); setNames(out.names);
+    $("gate").hidden = true; showLastPlan();
+    if(!$("feed").hidden) loadFeed();
+  }catch(err){ $("gateMsg").textContent = err.message; }
+});
+
+(function start(){
+  const draft = store.get("draft");
+  const hasText = draft && SECTIONS.some(s=>draft[s.key]?.length);
+  $("name").value = draft?.name || store.get("name") || "";
+  $("date").value = hasText && draft.date ? draft.date : today();
+  if(hasText && draft.id) entryId = draft.id;
+  buildForm(draft);
+  $("demo").hidden = !!API_URL;
+  if(API_URL && !code) return showGate();
+  api("list",{limit:1, today:today()}).then(out=>{ setNames(out.names); showLastPlan(); }).catch(err=>updateStatus(err.message,true));
+  document.fonts?.ready.then(()=>document.querySelectorAll(".items textarea").forEach(grow));
+})();
+</script>
+</body>
+</html>
