@@ -66,7 +66,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:0;position:absolute;
 .items{list-style:none;margin:-10px 0 0;padding:0;counter-reset:n}
 .items li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr) 36px;align-items:start;border-bottom:1px solid var(--line)}
 .items li:focus-within{border-bottom-color:var(--navy);box-shadow:0 1px 0 var(--navy)}
-.items textarea::placeholder{color:#94a3b8;opacity:1}
+input::placeholder,.items textarea::placeholder{color:#a3aebe;opacity:1}
 .items li::before{content:counter(n) ".";padding-top:9px;color:var(--muted);font-variant-numeric:tabular-nums}
 .items textarea{border:0;background:transparent;resize:none;overflow:hidden;width:100%;padding:9px 4px;line-height:1.65;font-size:16px}
 .items textarea:focus{outline:0}
@@ -80,6 +80,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:0;position:absolute;
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
 #status{font-size:13.5px;color:var(--muted);line-height:1.5;display:flex;flex-wrap:wrap;column-gap:16px}
 #status.err{color:var(--bad);font-weight:600}
+.ferr{margin:6px 0 0;color:var(--bad);font-size:13.5px}
+.ferr:empty{display:none}
+input[aria-invalid=true]{border-color:#e5a29c;background:#fdf6f5}
+.items li:has([aria-invalid=true]){border:1px solid #e5a29c;border-radius:8px;background:#fdf6f5;padding-left:8px}
+.badge{display:inline-block;min-width:22px;margin-left:4px;padding:0 6px;border-radius:999px;background:#e8ecf3;color:var(--muted);font:600 12px/20px var(--latin);text-align:center;vertical-align:1px}
 .draft{display:flex;align-items:center;gap:6px}
 .draft::before{content:"";width:6px;height:6px;border-radius:50%;background:#cbd5e1}
 .draft.ok::before{background:var(--win)}
@@ -102,15 +107,15 @@ kbd{font:500 12px var(--latin);background:#f1f5f9;border:1px solid var(--field);
 .stack span{width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid #fff;background:#e2e8f5;color:var(--navy);display:grid;place-items:center;font:600 13px var(--head)}
 .rec{border-bottom:1px solid var(--line)}
 .rec:last-of-type{border-bottom:0}
-.rec summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:16px 24px;cursor:pointer}
+.rec summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:16px 48px 16px 24px;position:relative;cursor:pointer}
 .rec summary::-webkit-details-marker{display:none}
 .rec summary:hover{background:var(--ground)}
-.rec summary strong{font:600 16px var(--head)}
+.rec summary strong{font:600 16px var(--head);overflow-wrap:anywhere;min-width:0}
 .rec summary time{color:var(--muted);font-size:14px}
 .tally{display:flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto;align-items:center;color:var(--muted);font-size:13px}
 .tally span{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
 .tally span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
-.chev{width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin-left:4px}
+.chev{width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);position:absolute;right:24px;top:23px}
 .rec[open] .chev{transform:rotate(225deg)}
 .body{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;padding:4px 24px 22px}
 .body section{border-left:2px solid var(--c);padding-left:14px}
@@ -145,7 +150,8 @@ kbd{font:500 12px var(--latin);background:#f1f5f9;border:1px solid var(--field);
   .items{margin-top:0}
   .body{grid-template-columns:minmax(0,1fr);padding:4px 16px 20px}
   .rec summary,.count{padding-left:16px;padding-right:16px}
-  .rec summary .chev{margin-left:auto}
+  .rec summary{padding-right:40px}
+  .chev{right:18px}
   .tally{margin-left:0;width:100%}
   .primary{padding:11px 20px}
 }
@@ -166,7 +172,7 @@ kbd{font:500 12px var(--latin);background:#f1f5f9;border:1px solid var(--field);
     </div>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tabWrite" aria-selected="true">เขียนบันทึก</button>
-      <button type="button" role="tab" id="tabFeed" aria-selected="false">บันทึกของเพื่อน</button>
+      <button type="button" role="tab" id="tabFeed" aria-selected="false">บันทึกของเพื่อน <span class="badge" id="badge" hidden></span></button>
     </div>
   </div>
 </header>
@@ -174,12 +180,18 @@ kbd{font:500 12px var(--latin);background:#f1f5f9;border:1px solid var(--field);
 <main class="wrap">
   <form class="sheet" id="write" novalidate>
     <div class="who">
-      <label class="f">ชื่อของคุณ
-        <input type="text" id="name" list="names" maxlength="60" autocomplete="off" placeholder="พิมพ์ชื่อ หรือเลือกชื่อเดิม">
-      </label>
-      <label class="f">วันที่
-        <span class="datebox"><input type="date" id="date"></span>
-      </label>
+      <div>
+        <label class="f">ชื่อของคุณ
+          <input type="text" id="name" list="names" maxlength="60" autocomplete="off" placeholder="พิมพ์ชื่อ หรือเลือกชื่อเดิม" aria-describedby="nameErr">
+        </label>
+        <p class="ferr" id="nameErr" role="alert"></p>
+      </div>
+      <div>
+        <label class="f">วันที่
+          <span class="datebox"><input type="date" id="date" aria-describedby="dateErr"></span>
+        </label>
+        <p class="ferr" id="dateErr" role="alert"></p>
+      </div>
       <datalist id="names"></datalist>
     </div>
     <aside class="slip" id="slip" hidden>
@@ -262,6 +274,15 @@ let draftSaved = true;
 
 /* ---------- ข้อมูล ---------- */
 async function api(action, data={}){
+  const out = await request(action, data);
+  if(out.todayCount!==undefined){
+    $("badge").textContent = out.todayCount;
+    $("badge").title = `วันนี้ส่งแล้ว ${out.todayCount} คน`;
+    $("badge").hidden = !out.todayCount;
+  }
+  return out;
+}
+async function request(action, data){
   if(!API_URL) return demoApi(action, data);
   let res, out;
   try{
@@ -320,7 +341,7 @@ function buildForm(draft){
     add.addEventListener("click", ()=>addItem(list,"",true));
     const sec = el("section",{className:"sec"},
       el("div",{}, el("h2",{textContent:s.title}), el("p",{textContent:s.hint})),
-      el("div",{}, list, add));
+      el("div",{}, list, ...(s.key==="did" ? [el("p",{className:"ferr", id:"didErr", role:"alert"})] : []), add));
     sec.style.setProperty("--c",`var(${s.color})`);
     return sec;
   }));
@@ -359,14 +380,26 @@ async function showLastPlan(){
   }catch(e){ /* ใบเตือนไม่ใช่ส่วนจำเป็น ยังเขียนบันทึกต่อได้ */ }
 }
 
+function fieldError(input, msgId, text){
+  $(msgId).textContent = text;
+  input.setAttribute("aria-invalid","true");
+  input.focus({preventScroll:true});
+  input.scrollIntoView({block:"center"});
+}
+$("write").addEventListener("input", e=>{
+  const box = e.target;
+  const did = box.closest("#list-did");
+  if(did){ $("didErr").textContent = ""; did.querySelectorAll("[aria-invalid]").forEach(t=>t.removeAttribute("aria-invalid")); return; }
+  if(box.id==="name" || box.id==="date"){ box.removeAttribute("aria-invalid"); $(box.id+"Err").textContent = ""; }
+});
 $("write").addEventListener("submit", async e=>{
   e.preventDefault();
   if($("send").disabled) return;
   const entry = {id:entryId, name:cleanName($("name").value), date:$("date").value};
   SECTIONS.forEach(s=>entry[s.key]=values(s.key));
-  if(!entry.name){ updateStatus("ใส่ชื่อของคุณก่อนส่ง",true); $("name").focus(); return; }
-  if(!entry.date){ updateStatus("เลือกวันที่ก่อนส่ง",true); $("date").focus(); return; }
-  if(!entry.did.length){ updateStatus("เขียน “วันนี้ทำอะไรไปบ้าง” อย่างน้อย 1 ข้อ",true); $("list-did").querySelector("textarea").focus(); return; }
+  if(!entry.name) return fieldError($("name"), "nameErr", "ใส่ชื่อของคุณก่อนส่ง");
+  if(!entry.date) return fieldError($("date"), "dateErr", "เลือกวันที่ก่อนส่ง");
+  if(!entry.did.length) return fieldError($("list-did").querySelector("textarea"), "didErr", "เขียนสิ่งที่ทำวันนี้อย่างน้อย 1 ข้อ");
   $("send").disabled = true; $("send").textContent = "กำลังส่ง…";
   try{
     await api("add",{entry});
@@ -403,11 +436,14 @@ function record(e){
     sec.style.setProperty("--c",`var(${s.color})`);
     body.append(sec);
   });
-  tally.append(el("i",{className:"chev"}));
-  return el("details",{className:"rec"}, el("summary",{}, el("strong",{textContent:e.name}), el("time",{textContent:thaiDate(e.date)}), tally), body);
+    return el("details",{className:"rec"}, el("summary",{}, el("strong",{textContent:e.name}), el("time",{textContent:thaiDate(e.date)}), tally, el("i",{className:"chev"})), body);
 }
 let feedRequest = 0;
-const initial = name => (name.replace(/^[เแโใไ]/,"")[0] || name[0]).toUpperCase();
+const initial = name => {
+  const rest = name.replace(/^(นางสาว|เด็กชาย|เด็กหญิง|น\.ส\.|ด\.ช\.|ด\.ญ\.|นาย|นาง)\s*/,"");
+  const base = rest.length>=3 ? rest : name; // ชื่อเล่นสั้นๆ เช่น “นายด์” ไม่ตัด
+  return (base.replace(/^[เแโใไ]/,"")[0] || base[0]).toUpperCase();
+};
 function syncFilters(){
   const d = $("fDate").value;
   $("fDateBox").classList.toggle("blank", !d);
